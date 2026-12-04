@@ -157,6 +157,26 @@ tr.fila{cursor:pointer} tr.fila:hover td{background:#F6F9F8}
 .vista{display:none}
 .vista.on{display:block}
 .vacio{color:var(--tx3);font-size:12.5px;padding:10px 0}
+
+/* Voz del estudiante */
+.g-com{grid-template-columns:minmax(0,1fr) 330px;align-items:start}.g-com>*{min-width:0}
+@media (max-width:1180px){.g-com{grid-template-columns:1fr}}
+.form{display:grid;gap:10px}
+.form label{min-width:0;font-size:11.5px;font-weight:600;color:var(--tx2);display:grid;gap:4px}
+.form input,.form select,.form textarea{border:1px solid var(--borde);border-radius:8px;padding:8px 10px;background:#fff;width:100%}
+.form textarea{min-height:80px;resize:vertical}
+.form .dos{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
+.form .chk{display:flex;align-items:center;gap:8px;font-weight:500}
+.form .chk input{width:auto}
+.tipo-btns{display:flex;gap:6px}
+.tipo-btns button{flex:1;border:1px solid var(--borde);background:#fff;border-radius:8px;padding:7px 4px;font-size:12px;font-weight:600;color:var(--tx2)}
+.tipo-btns button.on{background:var(--verde);border-color:var(--verde);color:#fff}
+.citas{font-size:12px;color:var(--tx2);font-style:italic;max-width:230px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hicimos{display:flex;gap:10px;padding:10px 0;border-bottom:1px dashed var(--borde);font-size:12.5px;line-height:1.4}
+.hicimos:last-child{border-bottom:0}
+.hicimos .ic{width:26px;height:26px;border-radius:50%;background:#E3F3EC;color:var(--verde);display:flex;align-items:center;justify-content:center;font-weight:800;flex:none}
+.hicimos span{color:var(--tx3);display:block;font-size:11.5px}
+.texto-com{background:#F1F7F4;border-left:3px solid var(--verde);padding:10px 12px;border-radius:6px;font-size:13px;line-height:1.45;font-style:italic;color:var(--tx2)}
 </style>
 </head>
 <body>
@@ -184,6 +204,7 @@ tr.fila{cursor:pointer} tr.fila:hover td{background:#F6F9F8}
     <button class="nav" data-v="empleo"><span class="ic">⚑</span>Empleabilidad</button>
     <button class="nav" data-v="secuencias"><span class="ic">↻</span>Secuencias automáticas</button>
     <button class="nav" data-v="recomendaciones"><span class="ic">♥</span>Boca en boca</button>
+    <button class="nav" data-v="comentarios"><span class="ic">✉</span>Voz del estudiante<span class="cnt" id="n-com"></span></button>
     <div class="pie">Una ficha por persona, compartida por <b>Ingreso</b>, la <b>Facultad</b>, <b>Bienestar</b>, <b>Desarrollo Profesional</b> y <b>Graduados</b>.<br><br>Conectado (simulado) con: formulario de preinscripción · WhatsApp · SIU Guaraní · portal de empleos</div>
   </aside>
 
@@ -248,6 +269,38 @@ tr.fila{cursor:pointer} tr.fila:hover td{background:#F6F9F8}
       <div class="grid g2">
         <div class="card"><h3>Embajadores y recomendadores <em>ordenados por ingresantes recomendados</em></h3><table><thead><tr><th>Persona</th><th>Rol</th><th>Recomendó</th><th>Se inscribieron</th><th></th></tr></thead><tbody id="t-rec"></tbody></table></div>
         <div class="card"><h3>Origen de los ingresantes 2027</h3><div id="origen2"></div></div>
+      </div>
+    </section>
+
+    <!-- VOZ DEL ESTUDIANTE -->
+    <section class="vista" id="v-comentarios">
+      <div class="titulo"><div><h1>Voz del estudiante</h1><p>Quejas, sugerencias y comentarios de los alumnos en un solo lugar: se derivan al área que corresponde y siempre se le responde al estudiante</p></div>
+        <div class="filtros">
+          <select id="f-tipo"><option value="">Todos los tipos</option><option>Queja</option><option>Sugerencia</option><option>Comentario</option></select>
+          <select id="f-estado"><option value="">Todos los estados</option><option>Nuevo</option><option>Derivado</option><option>Respondido</option><option>Resuelto</option><option>Incorporado</option></select>
+        </div></div>
+      <div class="grid g5" id="kpi-com"></div>
+      <div class="grid g-com" style="margin-top:14px">
+        <div class="card"><h3>Comentarios recibidos <em>hacé clic para ver el detalle y responder</em></h3>
+          <div style="overflow-x:auto"><table><thead><tr><th>Fecha</th><th>Estudiante</th><th>Tipo</th><th>Tema</th><th>Área</th><th>Estado</th></tr></thead><tbody id="t-com"></tbody></table></div></div>
+        <div class="card"><h3>Cargar un comentario <em>formulario o carga manual</em></h3>
+          <div class="form">
+            <div class="tipo-btns" id="tipo-btns"><button class="on" data-t="Queja">Queja</button><button data-t="Sugerencia">Sugerencia</button><button data-t="Comentario">Comentario</button></div>
+            <label>Estudiante<select id="c-est"></select></label>
+            <label class="chk"><input type="checkbox" id="c-anon"> Que sea anónimo (el área no ve el nombre)</label>
+            <div class="dos">
+              <label>Canal<select id="c-canal"><option>Formulario web</option><option>Buzón en la sede</option><option>WhatsApp</option><option>Delegado/a de curso</option><option>En persona</option></select></label>
+              <label>Derivar a<select id="c-area"></select></label>
+            </div>
+            <label>Tema<input id="c-tema" placeholder="Ej.: Wi-Fi en el aula 204"></label>
+            <label>Qué dijo<textarea id="c-texto" placeholder="Escribí el comentario tal como lo dijo el estudiante"></textarea></label>
+            <button class="btn p" onclick="cargarComentario()">Guardar en el CRM</button>
+          </div>
+        </div>
+      </div>
+      <div class="grid g2" style="margin-top:14px">
+        <div class="card"><h3>Temas más mencionados <em>este cuatrimestre</em></h3><div id="temas-com"></div></div>
+        <div class="card"><h3>"Nos dijeron, lo hicimos" <em>sugerencias que se incorporaron</em></h3><div id="hicimos"></div></div>
       </div>
     </section>
   </main>
@@ -335,6 +388,24 @@ let secuencias = [
   {id:"s4",nombre:"Recomendación registrada",obj:"agradecer el boca en boca",on:false,pasos:[
     ["Al inscribirse","Carta","Agradecimiento de la decana","A quien recomendó a un ingresante, con invitación a la bienvenida.","—"]]}
 ];
+
+const AREAS = ["Secretaría Académica","Dirección de carrera","Bienestar Estudiantil","Sistemas (SIU / Campus)","Infraestructura","Desarrollo Profesional","Ingreso"];
+let comentarios = [
+  {id:"c1",fecha:"03 dic",est:"e2",anon:false,tipo:"Queja",tema:"Inscripción a finales",canal:"Formulario web",area:"Sistemas (SIU / Campus)",estado:"Nuevo",texto:"No me pude inscribir al final de julio porque el SIU se cayó y nadie avisó que había una segunda fecha.",hist:[["03 dic","Llegó por el formulario web"],["03 dic","Clasificado como Queja · derivado a Sistemas","auto"]]},
+  {id:"c2",fecha:"02 dic",est:"e1",anon:false,tipo:"Sugerencia",tema:"Más horarios de radio para el turno noche",canal:"Delegado/a de curso",area:"Dirección de carrera",estado:"Derivado",texto:"Los que cursamos de noche no podemos usar el estudio de radio. ¿Se puede abrir una franja después de las 19?",hist:[["02 dic","Lo trajo la delegada de 3.º RR. PP."],["02 dic","Derivado a Dirección de carrera","auto"]]},
+  {id:"c3",fecha:"01 dic",est:null,anon:true,tipo:"Queja",tema:"Wi-Fi en el aula 204",canal:"Buzón en la sede",area:"Infraestructura",estado:"Respondido",texto:"El Wi-Fi del aula 204 no anda y no podemos hacer las actividades del campus virtual en clase.",hist:[["28 nov","Llegó por el buzón (anónimo)"],["28 nov","Derivado a Infraestructura","auto"],["01 dic","Respuesta publicada: se instala un repetidor la semana próxima"]]},
+  {id:"c4",fecha:"29 nov",est:"e8",anon:false,tipo:"Queja",tema:"Demora en la respuesta de becas",canal:"WhatsApp",area:"Bienestar Estudiantil",estado:"Resuelto",texto:"Presenté los papeles de la beca hace un mes y todavía no sé nada.",hist:[["25 nov","Consulta por WhatsApp"],["26 nov","Derivado a Bienestar","auto"],["29 nov","Bienestar lo llamó: beca aprobada"],["29 nov","Encuesta: ¿se resolvió? Sí · 9/10","auto"]]},
+  {id:"c5",fecha:"27 nov",est:"e5",anon:false,tipo:"Comentario",tema:"Felicitaciones por el streaming",canal:"Formulario web",area:"Dirección de carrera",estado:"Respondido",texto:"Me encantó participar del streaming semanal, ojalá lo sigan el año que viene.",hist:[["27 nov","Llegó por el formulario web"],["27 nov","Se reenvió al equipo del streaming"]]},
+  {id:"c6",fecha:"20 nov",est:"e10",anon:false,tipo:"Sugerencia",tema:"Grupo de WhatsApp por comisión desde el primer día",canal:"En persona",area:"Ingreso",estado:"Incorporado",hecho:"Ingreso lo suma a la Semana Cero 2027",texto:"En la primera semana no sabía a quién preguntar. Estaría bueno que cada comisión tenga un grupo con el padrino.",hist:[["20 nov","Comentario en persona en la Semana Cero"],["22 nov","Ingreso lo suma a la Semana Cero 2027"],["22 nov","Mensaje al estudiante: \"Lo escuchamos y lo hicimos\"","auto"]]},
+  {id:"c7",fecha:"18 nov",est:"e4",anon:false,tipo:"Queja",tema:"No hay información clara de equivalencias",canal:"Formulario web",area:"Secretaría Académica",estado:"Derivado",texto:"Vengo de un terciario y nadie me dice qué materias me reconocen.",hist:[["18 nov","Llegó por el formulario web"],["18 nov","Derivado a Secretaría Académica","auto"],["21 nov","Recordatorio automático: lleva 72 h sin respuesta","auto"]]},
+  {id:"c8",fecha:"10 nov",est:"e7",anon:false,tipo:"Sugerencia",tema:"Charla de quienes ya hicieron intercambio",canal:"Formulario web",area:"Desarrollo Profesional",estado:"Incorporado",hecho:"Charla \"Volví del intercambio\" agendada para marzo",texto:"Antes de postularme me hubiera servido hablar con alguien que ya viajó.",hist:[["10 nov","Llegó por el formulario web"],["15 nov","Se agenda la charla \"Volví del intercambio\" para marzo"],["15 nov","Mensaje al estudiante: \"Lo escuchamos y lo hicimos\"","auto"]]},
+  {id:"c9",fecha:"05 nov",est:null,anon:true,tipo:"Queja",tema:"Wi-Fi en el aula 204",canal:"Formulario web",area:"Infraestructura",estado:"Respondido",texto:"Otra vez sin internet en la 204.",hist:[["05 nov","Llegó por el formulario web (anónimo)"],["06 nov","Se agrupó con otro reclamo del mismo tema","auto"]]}
+];
+let tipoSel = "Queja";
+const ESTADO_CHIP = {"Nuevo":"c-rojo","Derivado":"c-dor","Respondido":"c-azul","Resuelto":"c-verde","Incorporado":"c-vio"};
+const TIPO_CHIP = {"Queja":"c-rojo","Sugerencia":"c-azul","Comentario":"c-verde"};
+const nombreCom = c => c.anon || !c.est ? "Anónimo" : estudiantes.find(e=>e.id===c.est).nombre;
+const carreraCom = c => c.anon || !c.est ? "—" : estudiantes.find(e=>e.id===c.est).carrera;
 
 // ---------- Utilidades ----------
 function toast(t){const e=$("#toast");e.textContent=t;e.classList.add("on");clearTimeout(e._t);e._t=setTimeout(()=>e.classList.remove("on"),2600)}
@@ -449,11 +520,89 @@ function renderRecomendaciones(){
   barrasPct($("#origen2"), [["Familiar graduado",26],["Estudiante o embajador",20],["Búsqueda en Google / web",18],["Visita o \"Un día en la USAL\"",15],["Cercanía (zona)",12],["Redes sociales",9]]);
 }
 
+function renderComentarios(){
+  const abiertos = comentarios.filter(c=>c.estado==="Nuevo"||c.estado==="Derivado").length;
+  $("#n-com").textContent = abiertos;
+  $("#kpi-com").innerHTML = [
+    ["Comentarios este cuatrimestre", 118+comentarios.length, "antes se perdían en mails sueltos","c-gris"],
+    ["Sin resolver", abiertos, "se avisa al área a las 72 h","c-rojo"],
+    ["Respondidos en menos de 72 h","84%","meta 90%","c-verde"],
+    ["Sugerencias incorporadas", 14+comentarios.filter(c=>c.estado==="Incorporado").length, "se le avisa a quien la propuso","c-vio"],
+    ["Satisfacción con la respuesta","8,2","encuesta al cerrar (0-10)","c-dor"]
+  ].map(([l,v,d,c])=>`<div class="card kpi"><div class="l">${l}</div><div class="v">${v}</div><span class="chip ${c}">${d}</span></div>`).join("");
+  const ft = $("#f-tipo").value, fe = $("#f-estado").value, b = q();
+  const lista = comentarios.filter(c=>(!ft||c.tipo===ft)&&(!fe||c.estado===fe)&&(!b||[nombreCom(c),c.tema,c.area,c.tipo,c.texto].join(" ").toLowerCase().includes(b)));
+  $("#t-com").innerHTML = lista.map(c=>`<tr class="fila" onclick="abrirComentario('${c.id}')">
+    <td style="white-space:nowrap">${c.fecha}</td>
+    <td><div class="persona"><div class="av">${c.anon||!c.est?"?":ini(nombreCom(c))}</div><div><b>${nombreCom(c)}</b><div style="font-size:11px;color:var(--tx3)">${carreraCom(c)}</div></div></div></td>
+    <td><span class="chip ${TIPO_CHIP[c.tipo]}">${c.tipo}</span></td>
+    <td><b style="font-size:12.5px">${c.tema}</b><div class="citas">"${c.texto}"</div></td>
+    <td style="font-size:11.5px">${c.area}</td>
+    <td><span class="chip ${ESTADO_CHIP[c.estado]}">${c.estado}</span></td></tr>`).join("") || `<tr><td colspan="6" class="vacio">Sin comentarios con ese filtro</td></tr>`;
+  barras($("#temas-com"), [["Inscripción y SIU",31],["Wi-Fi y aulas",24],["Becas y aranceles",19],["Horarios y turno noche",16],["Equivalencias",11],["Radio, TV y medios",9]], 31, i=>i<2?"":"v");
+  const hechos = comentarios.filter(c=>c.estado==="Incorporado");
+  $("#hicimos").innerHTML = hechos.map(c=>`<div class="hicimos"><div class="ic">✓</div><div><b>${c.tema}</b><span>Lo propuso ${nombreCom(c)} · ${c.hecho}</span></div></div>`).join("")
+    + `<div class="hicimos"><div class="ic">✓</div><div><b>Microondas en el comedor del turno noche</b><span>Lo pidieron 12 estudiantes · instalado en septiembre</span></div></div>`;
+}
+function opcionesComentario(){
+  $("#c-est").innerHTML = estudiantes.map(e=>`<option value="${e.id}">${e.nombre} · ${e.carrera}</option>`).join("");
+  $("#c-area").innerHTML = AREAS.map(a=>`<option>${a}</option>`).join("");
+  document.querySelectorAll("#tipo-btns button").forEach(b=>b.addEventListener("click",()=>{
+    tipoSel = b.dataset.t; document.querySelectorAll("#tipo-btns button").forEach(x=>x.classList.toggle("on",x===b));
+  }));
+}
+function cargarComentario(){
+  const tema = $("#c-tema").value.trim(), texto = $("#c-texto").value.trim();
+  if(!tema||!texto){ toast("Completá el tema y qué dijo el estudiante"); return; }
+  const anon = $("#c-anon").checked, est = $("#c-est").value, area = $("#c-area").value, canal = $("#c-canal").value;
+  const c = {id:"c"+Date.now(),fecha:hoy(),est,anon,tipo:tipoSel,tema,canal,area,estado:"Nuevo",texto,
+    hist:[[hoy(),"Cargado desde: "+canal],[hoy(),`Clasificado como ${tipoSel} · derivado a ${area}`,"auto"],[hoy(),"Acuse de recibo enviado al estudiante","auto"]]};
+  comentarios.unshift(c);
+  if(!anon){ const e = estudiantes.find(x=>x.id===est); e.hist.push([hoy(),`${tipoSel}: ${tema}`,"nota"]); }
+  $("#c-tema").value=""; $("#c-texto").value=""; $("#c-anon").checked=false;
+  $("#f-tipo").value=""; $("#f-estado").value="";
+  renderComentarios(); toast(`${tipoSel} guardada y derivada a ${area}`);
+}
+function abrirComentario(id){
+  const c = comentarios.find(x=>x.id===id);
+  const pasos = ["Nuevo","Derivado","Respondido","Resuelto"];
+  const n = c.estado==="Incorporado" ? 4 : pasos.indexOf(c.estado)+1;
+  const sig = {"Nuevo":["Derivar al área","Derivado"],"Derivado":["Responder al estudiante","Respondido"],"Respondido":["Marcar como resuelto","Resuelto"]}[c.estado];
+  $("#ficha").innerHTML = `
+    <div class="fh"><div class="av">${c.anon||!c.est?"?":ini(nombreCom(c))}</div><div><h2>${c.tema}</h2><p>${c.tipo} · ${nombreCom(c)}${c.anon?"":" · "+carreraCom(c)}</p></div><button class="cerrar" onclick="cerrarFicha()">✕</button></div>
+    <div class="etapas">${pasos.map((e,i)=>`<div class="${i+1<n?"ok":i+1===n?"act":""}">${i===3&&c.estado==="Incorporado"?"Incorporado":e}</div>`).join("")}</div>
+    <div class="fb">
+      <h4>Qué dijo</h4><div class="texto-com">"${c.texto}"</div>
+      <h4>Datos</h4>${[["Tipo",c.tipo],["Canal",c.canal],["Área responsable",c.area],["Estado",c.estado],["Fecha",c.fecha],["Datos del estudiante",c.anon?"Anónimo: el área no ve el nombre":"Vinculado a su ficha"]].map(([k,v])=>`<div class="dato"><span>${k}</span><b>${v}</b></div>`).join("")}
+      <h4>Seguimiento</h4>
+      <div class="tl">${c.hist.map(([d,t,k])=>`<div class="ev ${k||""}"><div class="d">${d}${k==="auto"?" · automático":k==="nota"?" · nota":""}</div>${t}</div>`).join("")}</div>
+      <h4>Respuesta o nota interna</h4>
+      <div class="nota-in"><input id="nota" placeholder="Ej.: Se habló con Sistemas, la fecha se reabre el lunes"><button class="btn p" onclick="notaComentario('${c.id}')">Guardar</button></div>
+    </div>
+    <div class="acciones">
+      ${c.est&&!c.anon?`<button class="btn" onclick="abrirFicha('${c.est}')">Ver ficha del estudiante</button>`:""}
+      ${c.tipo==="Sugerencia"&&c.estado!=="Incorporado"?`<button class="btn" onclick="cambiarEstado('${c.id}','Incorporado')">Marcar "Lo incorporamos"</button>`:""}
+      ${sig?`<button class="btn p" onclick="cambiarEstado('${c.id}','${sig[1]}')">${sig[0]}</button>`:""}
+    </div>`;
+  $("#ficha").classList.add("on"); $("#velo").classList.add("on");
+}
+function notaComentario(id){
+  const v = $("#nota").value.trim(); if(!v) return;
+  comentarios.find(x=>x.id===id).hist.push([hoy(),v,"nota"]); abrirComentario(id); toast("Nota guardada");
+}
+function cambiarEstado(id, estado){
+  const c = comentarios.find(x=>x.id===id); c.estado = estado;
+  if(estado==="Incorporado") c.hecho = `Incorporada el ${hoy()} por ${c.area}`;
+  const txt = {"Derivado":`Derivado a ${c.area} · aviso automático a las 72 h si no hay respuesta`,"Respondido":"Respuesta enviada al estudiante por mail y WhatsApp","Resuelto":"Cerrado · encuesta \"¿Se resolvió?\" enviada","Incorporado":"Mensaje al estudiante: \"Lo escuchamos y lo hicimos\""}[estado];
+  c.hist.push([hoy(),txt,"auto"]);
+  renderComentarios(); abrirComentario(id); toast(`"${c.tema}": ${estado}`);
+}
+
 function renderAll(){
   $("#n-asp").textContent = aspirantes.filter(a=>a.etapa!=="Cursando").length;
   $("#n-est").textContent = estudiantes.length;
   $("#n-gra").textContent = graduados.length;
-  renderTablero(); renderKanban(); renderEstudiantes(); renderGraduados(); renderEmpleo(); renderSecuencias(); renderRecomendaciones();
+  renderTablero(); renderKanban(); renderEstudiantes(); renderGraduados(); renderEmpleo(); renderSecuencias(); renderRecomendaciones(); renderComentarios();
 }
 
 // ---------- Ficha ----------
@@ -526,8 +675,10 @@ function mostrar(v){
 document.querySelectorAll(".nav").forEach(b=>b.addEventListener("click",()=>mostrar(b.dataset.v)));
 ["#f-carrera-asp","#f-carrera-est","#f-carrera-gra"].forEach(s=>{opcionesCarrera($(s)); $(s).addEventListener("change",renderAll)});
 $("#f-riesgo").addEventListener("change",renderEstudiantes);
-$("#buscar").addEventListener("input",()=>{ renderKanban(); renderEstudiantes(); renderGraduados(); });
+$("#buscar").addEventListener("input",()=>{ renderKanban(); renderEstudiantes(); renderGraduados(); renderComentarios(); });
+["#f-tipo","#f-estado"].forEach(s=>$(s).addEventListener("change",renderComentarios));
 document.addEventListener("keydown",e=>{ if(e.key==="Escape") cerrarFicha(); });
+opcionesComentario();
 renderAll();
 </script>
 </body>
